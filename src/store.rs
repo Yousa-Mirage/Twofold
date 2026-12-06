@@ -63,8 +63,11 @@ pub fn set(desktop: Option<&Path>, lock: Option<&Path>) -> Result<(), String> {
     if desktop_image().is_none() {
         println!("提示：还没有桌面图片，用 --desktop 设置。");
     }
-    if !crate::launchd::is_loaded() {
-        println!("提示：后台服务没在运行，锁屏时不会切换。运行 `twofold install` 启动它。");
+    if !crate::launchd::is_running() {
+        println!(
+            "提示：后台服务没在运行，锁屏时不会切换。运行 `{}` 启动它。",
+            crate::launchd::start_hint()
+        );
     }
     Ok(())
 }

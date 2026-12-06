@@ -52,12 +52,12 @@ twofold install               # installed with cargo
 ```
 
 > [!IMPORTANT]
-> If you installed with Homebrew, manage the service with `brew services`, not `twofold install`: the latter records this version's Cellar path, which stops working after `brew upgrade`. Use only one of the two, or two processes will swap the wallpaper at once.
+> If you installed with Homebrew, manage the service with `brew services`: `twofold install` records this version's Cellar path, which stops working after `brew upgrade`, so a Homebrew-installed twofold refuses to run `install`. Use only one of the two, or two processes will swap the wallpaper at once; `twofold status` warns if both are running.
 
 | Command | What it does |
 | --- | --- |
 | `twofold set -d <image> -l <image>` | Set the desktop picture (`--desktop`) and/or the lock picture (`--lock`); the desktop picture applies right away |
-| `twofold status` | Show the current pictures and whether the service from `twofold install` is running |
+| `twofold status` | Show the current pictures and whether a background service (`twofold install` or `brew services`) is running |
 | `twofold off` | Stop using a lock picture; the lock screen shows the desktop picture again |
 | `twofold install` | Install and start the background service (a LaunchAgent), for cargo installs |
 | `twofold uninstall` | Stop and remove the service set up by `twofold install` |
@@ -79,7 +79,7 @@ While the service is running, pictures changed with `set` take effect without re
 
 - **Locking by hand flashes briefly.** With ⌃⌘Q or Lock Screen from the menu, macOS gives no advance notice, so twofold can only switch after the screen has locked, and the desktop picture shows for a moment first. Waking after the lid closes, the display sleeps or the Mac sleeps does not flash.
 - **Desktop wallpapers set in System Settings get replaced.** While the service runs, unlocking switches back to the desktop picture twofold has stored. Use `twofold set --desktop` to change the desktop picture.
-- **The service has to be running.** Without it nothing switches, and the lock screen shows the desktop picture. Check with `twofold status`, or with `brew services list` if you installed with Homebrew.
+- **The service has to be running.** Without it nothing switches, and the lock screen shows the desktop picture. Check with `twofold status`.
 - Developed and tested on macOS 27 only. It relies on macOS's lock notifications and wallpaper APIs, which a future macOS update could change.
 
 ## Uninstall
