@@ -1,0 +1,29 @@
+[package]
+name = "twofold-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Separate desktop and lock-screen wallpapers on macOS"
+license = "MIT"
+
+[[bin]]
+name = "twofold"
+path = "src/main.rs"
+
+[dependencies]
+block2 = "0.6.2"
+clap = { version = "4.6.10", features = ["derive"] }
+objc2 = "0.6.5"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+
+[lints.clippy]
+expect_used = "deny"
+module_inception = "allow"
+unwrap_used = "deny"
+
+[lints.rust]
+dead_code = "deny"
+
+[profile.release]
+strip = true
+lto = true
