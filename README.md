@@ -22,6 +22,16 @@
 
 ## 安装
 
+### Homebrew（推荐）
+
+```bash
+brew install yousa-mirage/tap/twofold
+```
+
+会从源码编译，Homebrew 会自动准备 Rust。
+
+### 从源码安装
+
 需要 Rust 工具链。
 
 ```bash
@@ -36,17 +46,21 @@ cargo install --path .
 # 1. 设置两张图片（可以只给其中一个，另一个保持不变）
 twofold set --desktop ~/Pictures/desk.jpg --lock ~/Pictures/lock.jpg
 
-# 2. 安装后台服务：立即启动，之后每次登录自动运行
-twofold install
+# 2. 启动后台服务：立即运行，之后每次登录自动运行
+brew services start twofold   # 用 Homebrew 安装的
+twofold install               # 用 cargo 安装的
 ```
+
+> [!IMPORTANT]
+> 用 Homebrew 安装时，请用 `brew services` 管理后台服务，不要用 `twofold install`：后者记录的是当前版本在 Cellar 里的路径，`brew upgrade` 之后就会失效。两种方式只能选一种，否则会有两个进程同时切换壁纸。
 
 | 命令 | 作用 |
 | --- | --- |
 | `twofold set -d <图片> -l <图片>` | 设置桌面图片（`--desktop`）和/或锁屏图片（`--lock`），桌面图片会立即生效 |
-| `twofold status` | 显示当前图片，以及后台服务是否在运行 |
+| `twofold status` | 显示当前图片，以及 `twofold install` 安装的后台服务是否在运行 |
 | `twofold off` | 停用锁屏图片，锁屏恢复显示桌面图片 |
-| `twofold install` | 安装并启动后台服务（LaunchAgent） |
-| `twofold uninstall` | 停止并移除后台服务 |
+| `twofold install` | 安装并启动后台服务（LaunchAgent），用于 cargo 安装的版本 |
+| `twofold uninstall` | 停止并移除 `twofold install` 安装的后台服务 |
 | `twofold run` | 在前台运行监听，主要用于调试 |
 
 后台服务运行期间，用 `set` 换图会直接生效，不需要重启服务。
@@ -56,20 +70,36 @@ twofold install
 | 内容 | 路径 |
 | --- | --- |
 | 处理后的图片 | `~/Library/Application Support/twofold-cli/` |
-| 后台服务配置 | `~/Library/LaunchAgents/local.twofold.plist` |
-| 日志 | `~/Library/Logs/twofold.log` |
+| 后台服务配置（`twofold install`） | `~/Library/LaunchAgents/local.twofold.plist` |
+| 后台服务配置（`brew services`） | `~/Library/LaunchAgents/homebrew.mxcl.twofold.plist` |
+| 日志（`twofold install`） | `~/Library/Logs/twofold.log` |
+| 日志（`brew services`） | `$(brew --prefix)/var/log/twofold.log` |
 
 ## 已知限制
 
 - **手动锁屏会闪一下。** 按 ⌃⌘Q 或从菜单锁屏时，系统没有提前通知，只能在锁屏之后再换图，所以会先短暂显示桌面图片。合盖、息屏、睡眠后唤醒的情况不会闪。
 - **系统设置里换的桌面壁纸会被覆盖。** 后台服务运行时，解锁后会换回 twofold 记录的桌面图片。要换桌面壁纸，请用 `twofold set --desktop`。
-- **服务必须在运行。** 没运行时不会切换，锁屏显示的就是桌面图片。用 `twofold status` 可以查看服务状态。
+- **服务必须在运行。** 没运行时不会切换，锁屏显示的就是桌面图片。用 `twofold status` 可以查看服务状态；用 Homebrew 安装的，请用 `brew services list` 查看。
 
 ## 卸载
+
+用 Homebrew 安装的：
+
+```bash
+brew services stop twofold
+brew uninstall twofold
+```
+
+用 cargo 安装的：
 
 ```bash
 twofold uninstall
 cargo uninstall twofold-cli
+```
+
+最后删除保存的图片和日志：
+
+```bash
 rm -rf ~/Library/Application\ Support/twofold-cli ~/Library/Logs/twofold.log
 ```
 

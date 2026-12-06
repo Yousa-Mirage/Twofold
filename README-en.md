@@ -22,6 +22,16 @@ All displays use the same pair of pictures.
 
 ## Install
 
+### Homebrew (recommended)
+
+```bash
+brew install yousa-mirage/tap/twofold
+```
+
+This builds from source; Homebrew takes care of Rust. For the latest code on `main`, use `brew install --HEAD yousa-mirage/tap/twofold`.
+
+### From source
+
 Requires a Rust toolchain. Xcode is not needed.
 
 ```bash
@@ -36,17 +46,21 @@ This installs `~/.cargo/bin/twofold`.
 # 1. Choose the pictures (either one alone also works; the other stays as it is)
 twofold set --desktop ~/Pictures/desk.jpg --lock ~/Pictures/lock.jpg
 
-# 2. Install the background service: starts now and at every login
-twofold install
+# 2. Start the background service: runs now and at every login
+brew services start twofold   # installed with Homebrew
+twofold install               # installed with cargo
 ```
+
+> [!IMPORTANT]
+> If you installed with Homebrew, manage the service with `brew services`, not `twofold install`: the latter records this version's Cellar path, which stops working after `brew upgrade`. Use only one of the two, or two processes will swap the wallpaper at once.
 
 | Command | What it does |
 | --- | --- |
 | `twofold set -d <image> -l <image>` | Set the desktop picture (`--desktop`) and/or the lock picture (`--lock`); the desktop picture applies right away |
-| `twofold status` | Show the current pictures and whether the background service is running |
+| `twofold status` | Show the current pictures and whether the service from `twofold install` is running |
 | `twofold off` | Stop using a lock picture; the lock screen shows the desktop picture again |
-| `twofold install` | Install and start the background service (a LaunchAgent) |
-| `twofold uninstall` | Stop and remove the background service |
+| `twofold install` | Install and start the background service (a LaunchAgent), for cargo installs |
+| `twofold uninstall` | Stop and remove the service set up by `twofold install` |
 | `twofold run` | Watch for lock and unlock in the foreground, mainly for debugging; normally launchd runs this after `install` |
 
 While the service is running, pictures changed with `set` take effect without restarting it.
@@ -56,21 +70,37 @@ While the service is running, pictures changed with `set` take effect without re
 | What | Where |
 | --- | --- |
 | Prepared pictures | `~/Library/Application Support/twofold-cli/` |
-| Background service | `~/Library/LaunchAgents/local.twofold.plist` |
-| Log | `~/Library/Logs/twofold.log` |
+| Background service (`twofold install`) | `~/Library/LaunchAgents/local.twofold.plist` |
+| Background service (`brew services`) | `~/Library/LaunchAgents/homebrew.mxcl.twofold.plist` |
+| Log (`twofold install`) | `~/Library/Logs/twofold.log` |
+| Log (`brew services`) | `$(brew --prefix)/var/log/twofold.log` |
 
 ## Limitations
 
 - **Locking by hand flashes briefly.** With ⌃⌘Q or Lock Screen from the menu, macOS gives no advance notice, so twofold can only switch after the screen has locked, and the desktop picture shows for a moment first. Waking after the lid closes, the display sleeps or the Mac sleeps does not flash.
 - **Desktop wallpapers set in System Settings get replaced.** While the service runs, unlocking switches back to the desktop picture twofold has stored. Use `twofold set --desktop` to change the desktop picture.
-- **The service has to be running.** Without it nothing switches, and the lock screen shows the desktop picture. Check with `twofold status`.
+- **The service has to be running.** Without it nothing switches, and the lock screen shows the desktop picture. Check with `twofold status`, or with `brew services list` if you installed with Homebrew.
 - Developed and tested on macOS 27 only. It relies on macOS's lock notifications and wallpaper APIs, which a future macOS update could change.
 
 ## Uninstall
 
+Installed with Homebrew:
+
+```bash
+brew services stop twofold
+brew uninstall twofold
+```
+
+Installed with cargo:
+
 ```bash
 twofold uninstall
 cargo uninstall twofold-cli
+```
+
+Then remove the stored pictures and the log:
+
+```bash
 rm -rf ~/Library/Application\ Support/twofold-cli ~/Library/Logs/twofold.log
 ```
 
