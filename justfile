@@ -15,6 +15,7 @@ build:
 
 install:
     cargo install --path .
+    twofold install
 
 uninstall:
     twofold uninstall
