@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Format, lint, build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --all --locked -- -D warnings
+
+      - name: Build
+        run: cargo build --release --locked
+
+      # The runner has no wallpaper session to drive, so only check that the
+      # binary starts, parses arguments and reports errors without panicking.
+      - name: Smoke test
+        run: |
+          bin=target/release/twofold
+          "$bin" --version
+          "$bin" --help
+          "$bin" status
+          if "$bin" set; then
+            echo "expected 'twofold set' without images to fail" >&2
+            exit 1
+          fi
+          if "$bin" set --lock does-not-exist.jpg; then
+            echo "expected a missing image to be rejected" >&2
+            exit 1
+          fi
